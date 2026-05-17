@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ATS Scorer — Resume Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <div class="noise"></div>
+
+  <header>
+    <div class="logo">ATS<span>SCORE</span></div>
+    <p class="tagline">Resume × Job Description → AI Match Analysis</p>
+  </header>
+
+  <main>
+    <section class="upload-section">
+      <div class="form-grid">
+
+        <!-- Resume Upload -->
+        <div class="card" id="resume-card">
+          <div class="card-label">01 — RESUME</div>
+          <div class="drop-zone" id="drop-zone">
+            <div class="drop-icon">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="12" y1="18" x2="12" y2="12"/>
+                <line x1="9" y1="15" x2="15" y2="15"/>
+              </svg>
+            </div>
+            <p class="drop-text">Drop your PDF here</p>
+            <p class="drop-sub">or click to browse</p>
+            <input type="file" id="resume-input" accept=".pdf" hidden />
+          </div>
+          <div class="file-info" id="file-info" style="display:none;">
+            <span class="file-icon">📄</span>
+            <span id="file-name"></span>
+            <button class="remove-btn" id="remove-file">✕</button>
+          </div>
+        </div>
+
+        <!-- Job Description -->
+        <div class="card" id="jd-card">
+          <div class="card-label">02 — JOB DESCRIPTION</div>
+          <textarea
+            id="job-description"
+            placeholder="Paste the full job description here...&#10;&#10;Include: role requirements, skills, responsibilities, qualifications."
+            spellcheck="false"
+          ></textarea>
+          <div class="char-count"><span id="char-count">0</span> characters</div>
+        </div>
+
+      </div>
+
+      <div class="action-row">
+        <button class="analyze-btn" id="analyze-btn">
+          <span class="btn-text">ANALYZE RESUME</span>
+          <span class="btn-icon">→</span>
+        </button>
+        <p class="hint">Powered by Llama 3.1 · HuggingFace Inference</p>
+      </div>
+    </section>
+
+    <!-- Loading State -->
+    <section class="loading-section" id="loading" style="display:none;">
+      <div class="loader-box">
+        <div class="scan-line"></div>
+        <p class="loading-text">Analyzing resume<span class="dots"></span></p>
+        <p class="loading-sub">AI is reading your resume and matching it with the job description</p>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-section" id="results" style="display:none;">
+
+      <div class="results-header">
+        <div class="score-display">
+          <div class="score-ring">
+            <svg viewBox="0 0 120 120" class="ring-svg">
+              <circle cx="60" cy="60" r="50" class="ring-bg"/>
+              <circle cx="60" cy="60" r="50" class="ring-fill" id="ring-fill"/>
+            </svg>
+            <div class="score-number" id="score-number">0</div>
+          </div>
+          <div class="score-label">ATS SCORE</div>
+          <div class="score-verdict" id="score-verdict"></div>
+        </div>
+
+        <div class="breakdown-grid">
+          <div class="breakdown-item">
+            <div class="breakdown-label">Keyword Match</div>
+            <div class="breakdown-bar"><div class="bar-fill" id="bar-keyword"></div></div>
+            <div class="breakdown-val" id="val-keyword">-</div>
+          </div>
+          <div class="breakdown-item">
+            <div class="breakdown-label">Skills Match</div>
+            <div class="breakdown-bar"><div class="bar-fill" id="bar-skills"></div></div>
+            <div class="breakdown-val" id="val-skills">-</div>
+          </div>
+          <div class="breakdown-item">
+            <div class="breakdown-label">Experience Match</div>
+            <div class="breakdown-bar"><div class="bar-fill" id="bar-exp"></div></div>
+            <div class="breakdown-val" id="val-exp">-</div>
+          </div>
+          <div class="breakdown-item">
+            <div class="breakdown-label">Education Match</div>
+            <div class="breakdown-bar"><div class="bar-fill" id="bar-edu"></div></div>
+            <div class="breakdown-val" id="val-edu">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-box" id="summary-box"></div>
+
+      <div class="keywords-row">
+        <div class="keyword-block matched">
+          <div class="kw-title">✅ MATCHED KEYWORDS</div>
+          <div class="kw-tags" id="matched-keywords"></div>
+        </div>
+        <div class="keyword-block missing">
+          <div class="kw-title">❌ MISSING KEYWORDS</div>
+          <div class="kw-tags" id="missing-keywords"></div>
+        </div>
+      </div>
+
+      <div class="lists-row">
+        <div class="list-block">
+          <div class="list-title">💪 STRENGTHS</div>
+          <ul id="strengths-list"></ul>
+        </div>
+        <div class="list-block">
+          <div class="list-title">🎯 IMPROVEMENTS</div>
+          <ul id="improvements-list"></ul>
+        </div>
+      </div>
+
+      <div class="reanalyze-row">
+        <button class="reanalyze-btn" id="reanalyze-btn">← ANALYZE ANOTHER</button>
+      </div>
+
+    </section>
+
+    <!-- Error -->
+    <div class="error-box" id="error-box" style="display:none;">
+      <span>⚠</span> <span id="error-msg"></span>
+    </div>
+
+  </main>
+
+  <footer>
+    <p>Built with Flask + HuggingFace · Resume ATS Scorer</p>
+  </footer>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
